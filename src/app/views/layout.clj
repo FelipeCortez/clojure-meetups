@@ -1,0 +1,124 @@
+(ns app.views.layout
+  (:require [app.views.helpers :as helpers]
+            [hiccup2.core :as h]))
+
+(def ^:private leaflet-cdn "https://unpkg.com/leaflet@1.9.4/dist")
+
+(def ^:private leaflet-integrity
+  {:css "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+   :js  "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="})
+
+(def ^:private fonts-url
+  (str "https://fonts.googleapis.com/css2"
+       "?family=Open+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400"
+       "&family=PT+Serif:ital@0;1"
+       "&family=Source+Code+Pro:wght@500"
+       "&display=swap"))
+
+(def ^:private community-links
+  [{:href  "https://clojurians.slack.com/app_redirect?channel=events"
+    :title "#events on Clojurians Slack"
+    :text  "Announce and discover Clojure events worldwide."
+    :extra [:span "New to Slack? " [:a {:href "https://clojurians.net"} "Get an invite"]]}
+   {:href  "https://www.linkedin.com/company/clojure-conj/"
+    :title "Clojure/Conj on LinkedIn"
+    :text  "News about the Clojure/Conj conference and the community."}])
+
+(defn- notice
+  "Hidden until a form service sends people back with ?status=`status`, see
+  js/notices.js."
+  [status kind & content]
+  [:p {:class (str "notice notice--" (name kind)) :role "status" :data-status status :hidden true}
+   content])
+
+(defn- hidden-fields
+  "The extra fields a form service may want, from data/site.edn."
+  [fields]
+  (for [[k v] fields]
+    [:input {:type "hidden" :name (name k) :value v}]))
+
+(defn- honeypot-field
+  "Mailchimp's bot trap: a text field people never see and bots fill in."
+  [field-name]
+  (when field-name
+    [:div {:aria-hidden "true" :style "position: absolute; left: -5000px;"}
+     [:input {:type "text" :name field-name :tabindex "-1" :value ""
+              :autocomplete "off"}]]))
+
+(defn- header []
+  [:header.site-header
+   [:div.container.site-header__inner
+    [:a.brand {:href (helpers/url "/")}
+     [:img.brand__logo {:src (helpers/url "/images/clojure-logo.png") :width 48 :height 48 :alt ""}]
+     [:span.brand__text "Clojure " [:span.brand__highlight "Meetups"]]]
+    [:nav
+     [:a {:href (helpers/url "/#map")} "Map"]
+     [:a {:href (helpers/url "/#meetups")} "Meetups"]
+     [:a.button.button--small {:href (helpers/url "/add-your-meetup/")} "Add your meetup"]]]])
+
+(defn- newsletter
+  "Mailchimp's embedded forms take the address as EMAIL."
+  [{:keys [action fields honeypot]}]
+  [:div.footer-card {:id "newsletter"}
+   [:span.footer-card__title "Newsletter"]
+   [:p "Get new meetups and events in your inbox. No spam."]
+   (notice "subscribed" :success "Almost there! Check your inbox to confirm your subscription.")
+   [:form.newsletter {:method "post" :action action}
+    (hidden-fields fields)
+    (honeypot-field honeypot)
+    [:label.visually-hidden {:for "newsletter-email"} "Email address"]
+    [:input#newsletter-email {:type "email" :name "EMAIL" :required true
+                              :placeholder "you@example.com" :autocomplete "email"}]
+    [:button.button {:type "submit"} "Sign up"]]])
+
+(defn- footer [{:keys [repo-url newsletter-form]}]
+  [:footer.site-footer
+   [:div.container
+    [:h2 "Connect with the community"]
+    [:div.footer-grid
+     (for [{:keys [href title text extra]} community-links]
+       [:div.footer-card
+        [:a.footer-card__title {:href href :target "_blank" :rel "noopener"} title " ↗"]
+        [:p text]
+        (when extra [:p.footer-card__hint extra])])
+     (newsletter newsletter-form)]
+    [:p.site-footer__small
+     "A community website. "
+     [:a {:href repo-url} "Source on GitHub"]]]])
+
+(defn page
+  "A whole page. `site` is data/site.edn."
+  [{:keys [site title description leaflet? scripts]} & content]
+  (str
+   "<!DOCTYPE html>"
+   (h/html
+    [:html {:lang "en"}
+     [:head
+      [:meta {:charset "utf-8"}]
+      [:meta {:name "viewport" :content "width=device-width, initial-scale=1"}]
+      [:title (cond->> "Clojure Meetups" title (str title " · "))]
+      [:meta {:name "description" :content (or description "Find a Clojure meetup near you, or start one.")}]
+      [:link {:rel "icon" :type "image/png" :href (helpers/url "/images/favicon.png")}]
+      [:link {:rel "preconnect" :href "https://fonts.googleapis.com"}]
+      [:link {:rel "preconnect" :href "https://fonts.gstatic.com" :crossorigin ""}]
+      [:link {:rel "stylesheet" :href fonts-url}]
+      (when leaflet?
+        [:link {:rel "stylesheet" :href (str leaflet-cdn "/leaflet.css")
+                :integrity (:css leaflet-integrity) :crossorigin ""}])
+      [:link {:rel "stylesheet" :href (helpers/url "/style.css")}]
+      [:script (h/raw "document.documentElement.classList.add('js')")]]
+     [:body
+      (header)
+      [:main content]
+      (footer site)
+      (when leaflet?
+        [:script {:src (str leaflet-cdn "/leaflet.js") :integrity (:js leaflet-integrity) :crossorigin ""}])
+      (for [src (cons "/js/notices.js" scripts)]
+        [:script {:src (helpers/url src)}])]])))
+
+(defn not-found [opts]
+  (page (assoc opts :title "Not found")
+        [:section.hero
+         [:div.container
+          [:h1 "Page not found"]
+          [:p [:a {:href (helpers/url "/")} "Back to all meetups"]]]]))
