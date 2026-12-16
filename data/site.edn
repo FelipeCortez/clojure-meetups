@@ -1,0 +1,21 @@
+;; Settings for the whole site.
+
+{;; The repository the site is built from. The pages for organizers link to
+ ;; its files on GitHub, so that's where pull requests go. On GitHub Actions,
+ ;; the repository and branch being built take their place.
+ :repo-url             "https://github.com/nubank/clojure-meetups"
+ :repo-branch          "main"
+
+ ;; The Clojure Meetup Pilot Program's sign-up form.
+ :sponsorship-form-url "https://docs.google.com/forms/d/1qsbrli9ZoM8sCAQiUtC6S8_1jhCoyxEu17Hu3Wj23NI/edit"
+
+ ;; Newsletter sign-ups post to a Mailchimp embedded form: Audience → Signup
+ ;; forms → Embedded forms has the action URL. The address goes as EMAIL, and
+ ;; :fields adds hidden ones, like a tag's id as "tags". Point Mailchimp's
+ ;; thank-you page at the home page with ?status=subscribed#newsletter, like
+ ;; https://<owner>.github.io/<repository>/?status=subscribed#newsletter, to
+ ;; thank people here. :honeypot is the name of Mailchimp's bot-trap field,
+ ;; the b_... input in the embed code: a text field people never see.
+ :newsletter-form      {:action   "https://clojure.us6.list-manage.com/subscribe/post?u=a3c6d6b305dc66a930e325c13&id=ac73ea2f88&f_id=00427ce2f0"
+                        :honeypot "b_a3c6d6b305dc66a930e325c13_ac73ea2f88"
+                        :fields   {}}}
