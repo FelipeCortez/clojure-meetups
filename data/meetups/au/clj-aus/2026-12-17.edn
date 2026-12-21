@@ -3,5 +3,6 @@
  :time-zone "Australia/Sydney"
  :url       "https://www.meetup.com/clojure-australia/events/317696230/"
  :venue     {:name "Online"}
+ :photos    ["/photos/au/clj-aus/2026-12-17-1.jpg"]
  :links     [{:label "ECA, an open source Editor Code Assistant: Crispin Wellington at clj-aus"
               :url   "https://youtu.be/iCezQcZykE4"}]}
