@@ -39,7 +39,7 @@
 
   const pinIcon = (m, i) => L.divIcon({
     className: 'pin-icon',
-    html: `<div class="pin pin--${m.format.id}" style="--delay:${i * 70}ms">
+    html: `<div class="pin pin--${m.format}" style="--delay:${i * 70}ms">
              <svg class="pin__head" viewBox="0 0 32 42" aria-hidden="true">
                <path d="M16 1C7.7 1 1 7.6 1 15.8 1 27 16 41 16 41s15-14 15-25.2C31 7.6 24.3 1 16 1z"/>
                <circle cx="16" cy="15.5" r="5.5"/>
@@ -52,25 +52,16 @@
     popupAnchor: [0, -50],
   });
 
-  const summary = (m, { link = false } = {}) => {
-    const el = document.createElement('div');
-    el.className = 'meetup-tip__body';
-    const add = (tag, className, text) => {
-      const node = document.createElement(tag);
-      node.className = className;
-      node.textContent = text;
-      el.append(node);
-      return node;
-    };
-    add('span', `badge badge--${m.format.id}`, m.format.label);
-    add('strong', 'meetup-tip__name', m.name);
-    add('span', 'meetup-tip__place', m.place);
-    add('span', 'meetup-tip__frequency', m.frequency);
-    if (link) add('a', 'meetup-tip__link', 'View meetup →').href = m.url;
+  const cardFor = (slug) => document.querySelector(`.meetup-card[data-slug="${slug}"]`);
+
+  // What a pin shows is rendered by the server, in a <template> for each meetup
+  const summary = (slug, { link = false } = {}) => {
+    const template = document.querySelector(`template[data-slug="${slug}"]`);
+    const el = template.content.firstElementChild.cloneNode(true);
+    // A tooltip can't be clicked, so it doesn't get the link
+    if (!link) el.querySelector('.meetup-tip__link')?.remove();
     return el;
   };
-
-  const cardFor = (slug) => document.querySelector(`.meetup-card[data-slug="${slug}"]`);
 
   const highlight = (slug, on) => {
     const marker = markers.get(slug);
@@ -101,7 +92,7 @@
       const marker = L.marker([m.lat, m.lng], { icon: pinIcon(m, i), keyboard: !single });
 
       if (canHover) {
-        marker.bindTooltip(summary(m), { direction: 'top', className: 'meetup-tip', opacity: 1 });
+        marker.bindTooltip(summary(m.slug), { direction: 'top', className: 'meetup-tip', opacity: 1 });
         marker.on('tooltipopen', ({ tooltip }) => {
           // Pins close to the top edge would get their tooltip clipped
           const below = map.latLngToContainerPoint(marker.getLatLng()).y < 170;
@@ -111,9 +102,13 @@
         });
         marker.on('mouseover', () => highlight(m.slug, true));
         marker.on('mouseout', () => highlight(m.slug, false));
-        if (!single) marker.on('click', () => window.location.assign(m.url));
-      } else if (!single) {
-        marker.bindPopup(summary(m, { link: true }), { className: 'meetup-tip', closeButton: false });
+      }
+
+      // Clicking (or tapping) a pin opens its summary with a link to the meetup
+      if (!single) {
+        marker.bindPopup(summary(m.slug, { link: true }), { className: 'meetup-tip', closeButton: false });
+        // The popup shows the same summary the hover tooltip does
+        marker.on('popupopen', () => marker.closeTooltip());
       }
 
       marker.addTo(pins);
