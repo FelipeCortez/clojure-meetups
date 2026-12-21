@@ -1,0 +1,7 @@
+{:title     "clj-aus #3: ECA in a Clojure workflow, and the Jolt year in review"
+ :time      "19:00"
+ :time-zone "Australia/Sydney"
+ :url       "https://www.meetup.com/clojure-australia/events/317696230/"
+ :venue     {:name "Online"}
+ :links     [{:label "ECA, an open source Editor Code Assistant: Crispin Wellington at clj-aus"
+              :url   "https://youtu.be/iCezQcZykE4"}]}

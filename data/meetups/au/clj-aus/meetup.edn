@@ -6,4 +6,6 @@
  :format      :hybrid
  :frequency   "Monthly"
  :description "Australia's Clojure meetup: monthly and hybrid, with an in-person session in Sydney streamed to the rest of the country. Each session pairs one or two talks with social time, from language and tooling deep dives and production experience reports to beginner-friendly intros for developers coming from Java, Python or JavaScript, and talk months alternate with hands-on coding sessions. It covers the wider Clojure family too: ClojureScript, ClojureDart, Babashka and jank."
- :links       ["https://clj-aus.github.io/"]}
+ :links       ["https://clj-aus.github.io/"
+               "https://www.meetup.com/clojure-australia/"
+               "https://www.youtube.com/@clj-aus"]}
