@@ -1,4 +1,5 @@
 {:title     "clj-aus #5: Chris McCormick, topic to be confirmed"
+ :time      "19:00"
  :time-zone "Australia/Sydney"
  :url       "https://www.meetup.com/clojure-australia/"
  :venue     {:name "Online"}}
