@@ -1,0 +1,6 @@
+{:title     "Clojure Floripa #1"
+ :time      "18:30"
+ :time-zone "America/Sao_Paulo"
+ :url       "https://www.meetup.com/clojure-br/events/317837724/"
+ :venue     {:name "HostGator Florianópolis"
+             :address "Rua Lauro Linhares, 589, Ático - Trindade, Florianópolis - SC, 88036-001, Brazil"}}
