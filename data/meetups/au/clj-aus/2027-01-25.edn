@@ -1,0 +1,5 @@
+{:title     "clj-aus #4: call for speakers, with the Jolt year in review as backup"
+ :time      "19:00"
+ :time-zone "Australia/Sydney"
+ :url       "https://www.meetup.com/clojure-australia/"
+ :venue     {:name "Online"}}

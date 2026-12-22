@@ -4,4 +4,14 @@
  :url       "https://www.meetup.com/clojure-australia/events/317297998/"
  :venue     {:name "Online"}
  :photos    ["/photos/au/clj-aus/2026-11-24-1.jpg"
-             "/photos/au/clj-aus/2026-11-24-2.jpg"]}
+             "/photos/au/clj-aus/2026-11-24-2.jpg"
+             "/photos/au/clj-aus/2026-11-24-3.jpg"
+             "/photos/au/clj-aus/2026-11-24-4.jpg"
+             "/photos/au/clj-aus/2026-11-24-5.jpg"
+             "/photos/au/clj-aus/2026-11-24-6.jpg"]
+ :links     [{:label "Session notes"
+              :url   "https://github.com/clj-aus/meetings/tree/main/2026-11-24-jolt-and-clojure-on-the-wii"}
+             {:label "Slides: Clojure on the Wii"
+              :url   "https://github.com/clj-aus/meetings/blob/main/2026-11-24-jolt-and-clojure-on-the-wii/clojure-on-the-wii.pdf"}
+             {:label "Code: wii-jolt"
+              :url   "https://github.com/b12n-oss/wii-jolt"}]}
